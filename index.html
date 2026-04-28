@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grooming Guide Generator</title>
+  <style>
+    :root {
+      --bg-1: #f8fbff;
+      --bg-2: #eef4ff;
+      --card: #ffffff;
+      --text: #1c2a3a;
+      --muted: #607086;
+      --primary: #3969ff;
+      --primary-dark: #2b4dcc;
+      --accent: #8a6bff;
+      --border: #e4eaf5;
+      --shadow: 0 10px 30px rgba(29, 51, 84, 0.12);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--text);
+      background: linear-gradient(155deg, var(--bg-1), var(--bg-2));
+      display: grid;
+      place-items: center;
+      padding: 20px 14px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 720px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+
+    .fade-out {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .fade-in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    h1, h2, h3, p {
+      margin: 0;
+    }
+
+    .title {
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      margin-bottom: 10px;
+      letter-spacing: 0.2px;
+    }
+
+    .desc {
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 20px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 0;
+      outline: none;
+      cursor: pointer;
+      border-radius: 12px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active {
+      transform: translateY(1px) scale(0.99);
+    }
+
+    .btn-primary {
+      background: linear-gradient(130deg, var(--primary), var(--accent));
+      color: #fff;
+      padding: 12px 20px;
+      min-width: 150px;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 8px 18px rgba(57, 105, 255, 0.28);
+    }
+
+    .btn-secondary {
+      background: #f4f7ff;
+      border: 1px solid #d8e2ff;
+      color: #2a3e70;
+      padding: 11px 18px;
+    }
+
+    .btn-secondary:hover {
+      background: #eaf0ff;
+      border-color: #c9d7ff;
+    }
+
+    .quiz-top {
+      margin-bottom: 18px;
+    }
+
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 9px;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: #edf2ff;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.35s ease;
+    }
+
+    .question {
+      font-size: clamp(1.05rem, 3.2vw, 1.35rem);
+      margin-bottom: 14px;
+    }
+
+    .answer-grid {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .answer-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid #dbe4f4;
+      background: #fbfdff;
+      color: #203047;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .answer-btn:hover {
+      border-color: #b9ccff;
+      background: #f3f7ff;
+      transform: translateY(-1px);
+    }
+
+    .answer-btn:focus-visible,
+    .btn:focus-visible {
+      outline: 3px solid rgba(57, 105, 255, 0.28);
+      outline-offset: 2px;
+    }
+
+    .result-badge {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: #3750a4;
+      background: #edf2ff;
+      border: 1px solid #d5e0ff;
+      border-radius: 999px;
+      padding: 7px 11px;
+      margin-bottom: 10px;
+      font-weight: 700;
+      letter-spacing: 0.25px;
+      text-transform: uppercase;
+    }
+
+    .result-block {
+      margin-top: 16px;
+      background: #fafcff;
+      border: 1px solid #e2eaf8;
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .result-block h3 {
+      font-size: 1rem;
+      margin-bottom: 7px;
+    }
+
+    .result-block ul {
+      margin: 0;
+      padding-left: 18px;
+      line-height: 1.65;
+      color: #364a63;
+    }
+
+    .actions {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .quiz-controls {
+      margin-top: 14px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (min-width: 680px) {
+      .card {
+        padding: 26px;
+      }
+
+      .answer-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section id="card" class="card fade-in" aria-live="polite"></section>
+  </main>
+
+  <script>
+    const quizQuestions = [
+      {
+        question: "What best describes your skin type?",
+        answers: [
+          { label: "Mostly oily", tags: ["quick", "detail"] },
+          { label: "Mostly dry", tags: ["premium", "detail"] },
+          { label: "Combination skin", tags: ["classic", "detail"] },
+          { label: "Not sure yet", tags: ["minimal", "quick"] }
+        ]
+      },
+      {
+        question: "How much time do you usually spend grooming on weekdays?",
+        answers: [
+          { label: "5-10 minutes", tags: ["quick", "minimal"] },
+          { label: "10-20 minutes", tags: ["classic"] },
+          { label: "20-30 minutes", tags: ["detail", "premium"] },
+          { label: "30+ minutes", tags: ["premium", "detail"] }
+        ]
+      },
+      {
+        question: "Your style preference is closest to:",
+        answers: [
+          { label: "Clean and minimal", tags: ["minimal", "quick"] },
+          { label: "Bold and expressive", tags: ["detail", "premium"] },
+          { label: "Classic and polished", tags: ["classic"] },
+          { label: "Utility first", tags: ["quick"] }
+        ]
+      },
+      {
+        question: "How would you describe your grooming budget?",
+        answers: [
+          { label: "Low - I keep it basic", tags: ["minimal", "quick"] },
+          { label: "Moderate - value matters", tags: ["classic"] },
+          { label: "Flexible for quality", tags: ["premium"] },
+          { label: "High - I invest in routine", tags: ["premium", "detail"] }
+        ]
+      },
+      {
+        question: "What is your hair type right now?",
+        answers: [
+          { label: "Straight/Fine", tags: ["classic"] },
+          { label: "Wavy", tags: ["minimal", "classic"] },
+          { label: "Curly/Coily", tags: ["detail", "premium"] },
+          { label: "Very short/shaved", tags: ["quick", "minimal"] }
+        ]
+      },
+      {
+        question: "What is your top grooming priority?",
+        answers: [
+          { label: "Healthy skin", tags: ["detail", "premium"] },
+          { label: "Hair maintenance", tags: ["classic", "detail"] },
+          { label: "Beard or facial shape", tags: ["classic", "detail"] },
+          { label: "Overall neat look, fast", tags: ["quick", "minimal"] }
+        ]
+      },
+      {
+        question: "How often do you follow a weekly deep-care routine?",
+        answers: [
+          { label: "Rarely", tags: ["quick"] },
+          { label: "1 time weekly", tags: ["minimal", "classic"] },
+          { label: "2-3 times weekly", tags: ["detail"] },
+          { label: "Structured weekly plan", tags: ["premium", "detail"] }
+        ]
+      },
+      {
+        question: "Which statement sounds most like you?",
+        answers: [
+          { label: "I want simple steps I can stick with", tags: ["minimal"] },
+          { label: "I need efficient, practical results", tags: ["quick"] },
+          { label: "I enjoy refining details", tags: ["detail"] },
+          { label: "I like premium self-care rituals", tags: ["premium"] }
+        ]
+      }
+    ];
+
+    const resultProfiles = {
+      minimal: {
+        title: "Minimal Clean Look",
+        description: "You prefer low-effort consistency. A short, reliable routine keeps you fresh without overthinking.",
+        morning: [
+          "Cleanse gently and rinse with lukewarm water.",
+          "Apply lightweight moisturizer and SPF before stepping out.",
+          "Keep hair shape simple with a quick comb-through."
+        ],
+        weekly: [
+          "Do one gentle exfoliation session.",
+          "Trim edges and check beard/neckline for a tidy finish.",
+          "Wash comb/brush and refresh towels."
+        ],
+        tips: [
+          "Use the same order daily so the routine becomes automatic.",
+          "Choose versatile grooming tools that work in under 10 minutes."
+        ]
+      },
+      premium: {
+        title: "Premium Grooming Enthusiast",
+        description: "You enjoy high-quality care and intentional details. Your routine thrives when planned and consistent.",
+        morning: [
+          "Start with cleanser, hydration, and daily sun protection.",
+          "Style hair with controlled volume and clean parting/texture.",
+          "Finish with a neat neckline and beard line check."
+        ],
+        weekly: [
+          "Add two targeted care sessions for skin and scalp.",
+          "Re-shape hair/beard outline to maintain definition.",
+          "Do a full grooming reset: tools, towels, and sleep schedule."
+        ],
+        tips: [
+          "Track what works and adjust one element at a time.",
+          "Prioritize consistency over adding too many new steps."
+        ]
+      },
+      quick: {
+        title: "Quick & Practical Style",
+        description: "You want fast results that still look intentional. Efficiency and repeatability are your strengths.",
+        morning: [
+          "Use a simple cleanse + moisturize routine.",
+          "Keep hair low-maintenance with a fast shape touch-up.",
+          "Do a 60-second mirror check before leaving."
+        ],
+        weekly: [
+          "Set one fixed day for beard/lineup clean-up.",
+          "Use one deep-clean step for skin or scalp.",
+          "Prep grooming tools in advance for faster mornings."
+        ],
+        tips: [
+          "Habit stack your routine with brushing teeth or shower time.",
+          "Avoid skipping SPF, even on busy days."
+        ]
+      },
+      detail: {
+        title: "Detail-Oriented Fashion Groomer",
+        description: "You care about finish and precision. Small adjustments in texture, shape, and timing make your look stand out.",
+        morning: [
+          "Cleanse, hydrate, and protect with SPF daily.",
+          "Set hair direction with light control and balanced volume.",
+          "Refine beard/sideburn symmetry for a polished frame."
+        ],
+        weekly: [
+          "Run a structured maintenance session for skin and hair.",
+          "Trim and refine contours to keep your style intentional.",
+          "Review your routine and simplify steps that do not add value."
+        ],
+        tips: [
+          "Take quick mirror photos once a week to track progress.",
+          "Focus on clean lines and healthy texture over heavy styling."
+        ]
+      },
+      classic: {
+        title: "Classic Polished Groomer",
+        description: "You value balanced routines and timeless style. You look best with clean structure and steady upkeep.",
+        morning: [
+          "Wash face, moisturize, and apply SPF.",
+          "Use a neat, controlled hairstyle with moderate hold.",
+          "Keep facial hair edges soft but defined."
+        ],
+        weekly: [
+          "Exfoliate once and maintain hair/beard lines.",
+          "Refresh your haircut rhythm every few weeks.",
+          "Clean tools and keep your setup organized."
+        ],
+        tips: [
+          "Stick to a dependable schedule instead of frequent changes.",
+          "Neat fit and posture amplify your grooming impact."
+        ]
+      }
+    };
+
+    let currentQuestionIndex = 0;
+    let userAnswers = [];
+    let scoreBoard = { minimal: 0, premium: 0, quick: 0, detail: 0, classic: 0 };
+
+    const card = document.getElementById("card");
+
+    function resetQuiz() {
+      currentQuestionIndex = 0;
+      userAnswers = [];
+      scoreBoard = { minimal: 0, premium: 0, quick: 0, detail: 0, classic: 0 };
+      renderStartScreen();
+    }
+
+    function animateRender(callback) {
+      card.classList.remove("fade-in");
+      card.classList.add("fade-out");
+      setTimeout(() => {
+        callback();
+        card.classList.remove("fade-out");
+        card.classList.add("fade-in");
+      }, 170);
+    }
+
+    function renderStartScreen() {
+      card.innerHTML = `
+        <h1 class="title">Grooming Guide Generator</h1>
+        <p class="desc">
+          Answer a few quick questions and get a personalized grooming personality with
+          a practical routine you can start today.
+        </p>
+        <button id="startBtn" class="btn btn-primary">Start Quiz</button>
+      `;
+
+      document.getElementById("startBtn").addEventListener("click", () => {
+        animateRender(renderQuestionScreen);
+      });
+    }
+
+    function renderQuestionScreen() {
+      const total = quizQuestions.length;
+      const item = quizQuestions[currentQuestionIndex];
+      const percentage = Math.round((currentQuestionIndex / total) * 100);
+      const backButtonMarkup = currentQuestionIndex > 0
+        ? '<div class="quiz-controls"><button id="backBtn" class="btn btn-secondary" type="button">Back</button></div>'
+        : "";
+
+      card.innerHTML = `
+        <div class="quiz-top">
+          <div class="progress-row">
+            <span>Question ${currentQuestionIndex + 1} of ${total}</span>
+            <span>${percentage}% complete</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${percentage}%"></div>
+          </div>
+        </div>
+
+        <h2 class="question">${item.question}</h2>
+        <div class="answer-grid" id="answerGrid"></div>
+        ${backButtonMarkup}
+      `;
+
+      const answerGrid = document.getElementById("answerGrid");
+      const answersWithOptional = [
+        ...item.answers,
+        { label: "Prefer not to say", tags: [] }
+      ];
+
+      answersWithOptional.forEach((answer, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "answer-btn";
+        btn.type = "button";
+        btn.textContent = answer.label;
+        btn.setAttribute("aria-label", `Answer ${idx + 1}: ${answer.label}`);
+        btn.addEventListener("click", () => handleAnswer(answer));
+        answerGrid.appendChild(btn);
+      });
+
+      if (currentQuestionIndex > 0) {
+        document.getElementById("backBtn").addEventListener("click", handleBack);
+      }
+    }
+
+    function handleAnswer(answer) {
+      userAnswers.push(answer);
+      answer.tags.forEach(tag => {
+        if (scoreBoard[tag] !== undefined) {
+          scoreBoard[tag] += 1;
+        }
+      });
+
+      currentQuestionIndex += 1;
+      if (currentQuestionIndex < quizQuestions.length) {
+        animateRender(renderQuestionScreen);
+      } else {
+        animateRender(renderResultScreen);
+      }
+    }
+
+    function handleBack() {
+      if (currentQuestionIndex === 0 || userAnswers.length === 0) {
+        return;
+      }
+
+      const previousAnswer = userAnswers.pop();
+      previousAnswer.tags.forEach(tag => {
+        if (scoreBoard[tag] !== undefined && scoreBoard[tag] > 0) {
+          scoreBoard[tag] -= 1;
+        }
+      });
+
+      currentQuestionIndex -= 1;
+      animateRender(renderQuestionScreen);
+    }
+
+    function getTopResultKey() {
+      const entries = Object.entries(scoreBoard);
+      entries.sort((a, b) => b[1] - a[1]);
+      return entries[0][0];
+    }
+
+    function listTemplate(items) {
+      return items.map(item => `<li>${item}</li>`).join("");
+    }
+
+    function getScoreBreakdown(resultKey) {
+      const totalScore = Object.values(scoreBoard).reduce((sum, value) => sum + value, 0);
+      const sortedEntries = Object.entries(scoreBoard).sort((a, b) => b[1] - a[1]);
+      const topTwo = sortedEntries.slice(0, 2);
+
+      if (totalScore === 0) {
+        return `<strong>Result logic:</strong> Most of your answers were neutral, so we selected <strong>${resultProfiles[resultKey].title}</strong> as your default style profile.`;
+      }
+
+      const lineItems = topTwo
+        .map(([key, value]) => {
+          const percent = Math.round((value / totalScore) * 100);
+          return `${resultProfiles[key].title}: ${percent}%`;
+        })
+        .join(" | ");
+
+      return `<strong>Result logic:</strong> ${lineItems}`;
+    }
+
+    function buildShareText(result) {
+      return `I got "${result.title}" on Grooming Guide Generator. My routine focus: ${result.description}`;
+    }
+
+    function renderResultScreen() {
+      const resultKey = getTopResultKey();
+      const result = resultProfiles[resultKey];
+
+      card.innerHTML = `
+        <span class="result-badge">Your grooming personality</span>
+        <h2 class="title">${result.title}</h2>
+        <p class="desc">${result.description}</p>
+        <p class="desc">${getScoreBreakdown(resultKey)}</p>
+
+        <div class="result-block">
+          <h3>Suggested Morning Routine</h3>
+          <ul>${listTemplate(result.morning)}</ul>
+        </div>
+
+        <div class="result-block">
+          <h3>Suggested Weekly Routine</h3>
+          <ul>${listTemplate(result.weekly)}</ul>
+        </div>
+
+        <div class="result-block">
+          <h3>Simple Styling Tips</h3>
+          <ul>${listTemplate(result.tips)}</ul>
+        </div>
+
+        <div class="actions">
+          <a class="btn btn-primary" href="https://mytoplooks.com/" target="_blank" rel="noopener noreferrer">Groom Yourself</a>
+          <a class="btn btn-secondary" href="https://mytoplooks.com/" target="_blank" rel="noopener noreferrer">View Similar Style</a>
+          <button id="shareBtn" class="btn btn-secondary" type="button">Share Result</button>
+          <button id="downloadBtn" class="btn btn-secondary" type="button">Download Result</button>
+          <button id="restartBtn" class="btn btn-secondary" type="button">Restart Quiz</button>
+        </div>
+      `;
+
+      const shareText = buildShareText(result);
+      document.getElementById("shareBtn").addEventListener("click", async () => {
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: "My Grooming Guide Result",
+              text: shareText
+            });
+          } catch (error) {
+            // User canceled share. No additional action needed.
+          }
+          return;
+        }
+
+        try {
+          await navigator.clipboard.writeText(shareText);
+          alert("Result copied to clipboard!");
+        } catch (error) {
+          alert("Sharing is not supported in this browser.");
+        }
+      });
+
+      document.getElementById("downloadBtn").addEventListener("click", () => {
+        const fileContent = [
+          "Grooming Guide Generator",
+          `Result: ${result.title}`,
+          "",
+          `About: ${result.description}`,
+          "",
+          "Morning Routine:",
+          ...result.morning.map(item => `- ${item}`),
+          "",
+          "Weekly Routine:",
+          ...result.weekly.map(item => `- ${item}`),
+          "",
+          "Simple Styling Tips:",
+          ...result.tips.map(item => `- ${item}`)
+        ].join("\n");
+
+        const blob = new Blob([fileContent], { type: "text/plain" });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = "grooming-guide-result.txt";
+        document.body.appendChild(anchor);
+        anchor.click();
+        document.body.removeChild(anchor);
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("restartBtn").addEventListener("click", () => {
+        animateRender(resetQuiz);
+      });
+    }
+
+    renderStartScreen();
+  </script>
+</body>
+</html>
